@@ -1,0 +1,9 @@
+{
+  "install": "npm install --no-audit --no-fund && npm run sync-engine",
+  "terminals": [
+    {
+      "name": "ChessHv3 Studio Dev Server",
+      "command": "npm run dev -- --host 0.0.0.0 --port 5173"
+    }
+  ]
+}

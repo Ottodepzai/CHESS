@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "ChessHv3 Studio — Game Review & Multi-Engine Settings",
+  "short_name": "ChessHv3 Studio",
+  "version": "1.1.0",
+  "description": "Trạm phân tích cờ vua sau ván đấu với Stockfish 19 WASM, chấm điểm Game Review 9 cấp độ và bảng tùy chỉnh đa Engine cho Microsoft Edge.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "ChessHv3 Studio — Mở Tùy Chỉnh & Phân Tích",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "side_panel": {
+    "default_path": "index.html"
+  },
+  "permissions": [
+    "storage",
+    "sidePanel"
+  ],
+  "host_permissions": [
+    "https://api.chess.com/*",
+    "https://lichess.org/api/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "install": "npm install --no-audit --no-fund && npm run sync-engine",
+  "install": "npm install --no-audit --no-fund && npm run build:extension",
   "terminals": [
     {
       "name": "ChessHv3 Studio Dev Server",

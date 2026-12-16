@@ -142,10 +142,11 @@ export class MultiEngineController {
     }
 
     this.terminate();
-    const scriptUrl =
+    const relPath =
       engine === 'stockfish-wasm'
-        ? '/engine/stockfish-19-lite-single.js'
-        : '/engine/stockfish-19-asm.js';
+        ? './engine/stockfish-19-lite-single.js'
+        : './engine/stockfish-19-asm.js';
+    const scriptUrl = new URL(relPath, window.location.href).toString();
 
     const worker = new Worker(scriptUrl);
     this.worker = worker;

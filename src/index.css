@@ -1122,3 +1122,244 @@ button {
     grid-template-columns: 1fr;
   }
 }
+
+/* =========================================================
+   Edge Extension Settings Hub (GUIDE | SETTINGS | LOAD | EXPORT)
+   Warm Parchment & Tournament Olive Card Aesthetic
+   ========================================================= */
+.hub-canvas {
+  min-height: 100vh;
+  background-color: #f2efe7;
+  color: #1f2421;
+  padding: 2rem 1.25rem 3.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hub-top-bar {
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.4rem;
+  flex-wrap: wrap;
+}
+
+.hub-pill-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.hub-pill-tab {
+  padding: 0.55rem 1.15rem;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #535a53;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.hub-pill-tab:hover {
+  background: rgba(74, 120, 40, 0.1);
+  color: #1f2421;
+}
+
+.hub-pill-tab.active {
+  background: #497828;
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(73, 120, 40, 0.28);
+}
+
+.hub-card {
+  width: 100%;
+  max-width: 720px;
+  background: #ffffff;
+  color: #1f2421;
+  border-radius: 14px;
+  border: 1px solid rgba(31, 36, 33, 0.09);
+  box-shadow: 0 18px 46px rgba(38, 35, 26, 0.09);
+  padding: 2rem 2.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.hub-heading {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #1b201c;
+}
+
+.hub-subheading {
+  margin: -0.75rem 0 0;
+  text-align: center;
+  font-size: 0.84rem;
+  color: #6b726b;
+}
+
+.hub-section-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #5b635b;
+  margin-top: 0.35rem;
+}
+
+.hub-section-divider::before,
+.hub-section-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #e4e1d8;
+}
+
+.hub-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+}
+
+.hub-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #2b312c;
+}
+
+.hub-input,
+.hub-select,
+.hub-textarea {
+  width: 100%;
+  padding: 0.6rem 0.78rem;
+  border-radius: 8px;
+  border: 1px solid #d5d1c5;
+  background: #faf9f5;
+  color: #1f2421;
+  font-size: 0.86rem;
+}
+
+.hub-textarea {
+  font-family: var(--font-mono);
+  font-size: 0.79rem;
+  min-height: 175px;
+  resize: vertical;
+}
+
+.hub-input:focus,
+.hub-select:focus,
+.hub-textarea:focus {
+  outline: none;
+  border-color: #497828;
+  background: #ffffff;
+}
+
+.hub-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  background: #f7f5ef;
+  border: 1px solid #e6e2d7;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.hub-btn-olive {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.15rem;
+  border-radius: 8px;
+  border: none;
+  background: #497828;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.86rem;
+  transition: background-color 130ms ease;
+  text-decoration: none;
+}
+
+.hub-btn-olive:hover {
+  background: #3e6721;
+}
+
+.hub-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  border: 1px solid #cfcabe;
+  background: #faf9f5;
+  color: #242a25;
+  font-weight: 600;
+  font-size: 0.84rem;
+  transition: background-color 120ms ease;
+  text-decoration: none;
+}
+
+.hub-btn-outline:hover {
+  background: #efece3;
+}
+
+.hub-step-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  font-size: 0.87rem;
+  color: #363d37;
+}
+
+.hub-note-box {
+  padding: 0.85rem 1rem;
+  border-radius: 9px;
+  background: #f6f4ec;
+  border-left: 3px solid #497828;
+  font-size: 0.83rem;
+  color: #3b423c;
+  line-height: 1.55;
+}
+
+/* Edge Extension Toolbar Popup (375px wide) */
+.edge-popup-shell {
+  width: 375px;
+  min-height: 460px;
+  background: var(--bg-surface-1);
+  color: var(--text-primary);
+  padding: 0.95rem 1rem 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+@media (max-width: 640px) {
+  .hub-card {
+    padding: 1.35rem 1.15rem;
+  }
+}

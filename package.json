@@ -10,6 +10,7 @@
     "dev": "vite",
     "prebuild": "node scripts/sync-engine.mjs",
     "build": "tsc -b && vite build",
+    "build:extension": "npm run build && python3 scripts/pack-extension.py",
     "lint": "oxlint",
     "preview": "vite preview"
   },

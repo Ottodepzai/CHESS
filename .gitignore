@@ -11,6 +11,7 @@ node_modules
 dist
 dist-ssr
 public/engine
+public/chesshv3-edge-extension.zip
 *.local
 
 # Editor directories and files

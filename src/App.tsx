@@ -10,6 +10,7 @@ import {
   Download,
   FlipVertical2,
   FolderInput,
+  PackageCheck,
   Play,
   RotateCcw,
   Settings2,
@@ -22,6 +23,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChessBoardView } from './components/ChessBoardView';
 import { ClassificationBadge } from './components/ClassificationBadge';
 import { EvalBar, EvalGraph } from './components/EvalWidgets';
+import { SettingsHubView } from './components/SettingsHubView';
 import {
   BOOK_STYLE_LABELS,
   CLASSIC_GAME_PRESETS,
@@ -45,10 +47,14 @@ import {
   CLASSIFICATION_ORDER,
   formatEvalLabel,
 } from './utils/chessFormat';
+import {
+  loadSavedConfigSync,
+  saveStudioConfig,
+  subscribeStudioConfig,
+} from './utils/configStorage';
 import { playChessSound } from './utils/sound';
 
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-const STORAGE_KEY = 'chesshv3_studio_config_v1';
 
 type DeckTab = 'review' | 'import' | 'book' | 'bot' | 'settings';
 
@@ -96,26 +102,12 @@ function parsePgnToTimeline(pgnText: string): GameTimeline {
   };
 }
 
-function loadSavedConfig(): StudioConfig {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_STUDIO_CONFIG;
-    const parsed = JSON.parse(raw) as Partial<StudioConfig>;
-    return {
-      ...DEFAULT_STUDIO_CONFIG,
-      ...parsed,
-      arrowColors:
-        Array.isArray(parsed.arrowColors) && parsed.arrowColors.length === 5
-          ? (parsed.arrowColors as [string, string, string, string, string])
-          : DEFAULT_STUDIO_CONFIG.arrowColors,
-    };
-  } catch {
-    return DEFAULT_STUDIO_CONFIG;
-  }
-}
-
 export function App() {
-  const [config, setConfig] = useState<StudioConfig>(loadSavedConfig);
+  const [config, setConfig] = useState<StudioConfig>(loadSavedConfigSync);
+  const [showHubView, setShowHubView] = useState<boolean>(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('hub') === '1';
+  });
   const [activeTab, setActiveTab] = useState<DeckTab>('review');
   const [flipped, setFlipped] = useState(false);
 
@@ -141,8 +133,12 @@ export function App() {
   // Import & Public Archive Fetch State
   const [pgnInput, setPgnInput] = useState<string>(CLASSIC_GAME_PRESETS[0].pgn);
   const [fenInput, setFenInput] = useState<string>('');
-  const [archivePlatform, setArchivePlatform] = useState<'chess.com' | 'lichess'>('lichess');
-  const [archiveUsername, setArchiveUsername] = useState<string>('DrNykterstein');
+  const [archivePlatform, setArchivePlatform] = useState<'chess.com' | 'lichess'>(
+    () => loadSavedConfigSync().defaultPlatform
+  );
+  const [archiveUsername, setArchiveUsername] = useState<string>(
+    () => loadSavedConfigSync().defaultUsername
+  );
   const [archiveGames, setArchiveGames] = useState<ArchiveGameItem[]>([]);
   const [isFetchingArchive, setIsFetchingArchive] = useState<boolean>(false);
   const [statusNotice, setStatusNotice] = useState<{ text: string; isError?: boolean } | null>(
@@ -159,10 +155,18 @@ export function App() {
   const [configJsonDraft, setConfigJsonDraft] = useState<string | null>(null);
   const displayedConfigJson = configJsonDraft ?? JSON.stringify(config, null, 2);
 
-  // Persist StudioConfig
+  // Persist StudioConfig & listen to Edge Popup / Options page live changes
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+    saveStudioConfig(config);
   }, [config]);
+
+  useEffect(() => {
+    return subscribeStudioConfig((synced) => {
+      setConfig(synced);
+      setArchivePlatform(synced.defaultPlatform);
+      setArchiveUsername(synced.defaultUsername);
+    });
+  }, []);
 
   const currentFen = timeline.fens[currentPly] ?? START_FEN;
   const currentChess = useMemo(() => new Chess(currentFen), [currentFen]);
@@ -549,6 +553,41 @@ export function App() {
     }
   };
 
+  // Auto-fetch latest completed game when launched from Edge Popup (?autoload=1)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('autoload') !== '1') return;
+    const saved = loadSavedConfigSync();
+    if (!saved.defaultUsername) return;
+
+    let cancelled = false;
+    void (async () => {
+      try {
+        const list = await fetchPublicCompletedGames(
+          saved.defaultPlatform,
+          saved.defaultUsername,
+          5
+        );
+        if (cancelled || list.length === 0) return;
+        setArchiveGames(list);
+        const latest = list[0];
+        const parsed = parsePgnToTimeline(latest.pgn);
+        setTimeline(parsed);
+        setCurrentPly(parsed.fens.length > 1 ? 1 : 0);
+        setPgnInput(latest.pgn);
+        setStatusNotice({
+          text: `Đã tự động nạp ván vừa kết thúc từ ${saved.defaultPlatform}: ${parsed.whiteName} vs ${parsed.blackName}.`,
+        });
+      } catch {
+        // Silent fallback to preset game if user has no public games yet
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // Determine live or reviewed Eval Bar values
   const evalDisplay = useMemo(() => {
     if (currentReviewedMove) {
@@ -612,6 +651,17 @@ export function App() {
     return pairs;
   }, [timeline.sanHistory]);
 
+  if (showHubView) {
+    return (
+      <SettingsHubView
+        config={config}
+        onChangeConfig={(next) => setConfig(next)}
+        onBackToBoard={() => setShowHubView(false)}
+        initialSection="guide"
+      />
+    );
+  }
+
   return (
     <div className="studio-shell">
       <header className="studio-header">
@@ -622,7 +672,7 @@ export function App() {
           <div>
             <h1 className="brand-title">ChessHv3 Studio</h1>
             <p className="brand-subtitle">
-              Phân tích Đa Engine WebAssembly &amp; Chấm điểm Game Review
+              Phân tích Đa Engine WebAssembly &amp; Tiện ích Microsoft Edge
             </p>
           </div>
         </div>
@@ -633,6 +683,17 @@ export function App() {
             <span>{ENGINE_METADATA[config.engine].name}</span>
             <span>• D{liveDepth || config.depth}</span>
           </div>
+
+          <button
+            id="header-open-hub-btn"
+            type="button"
+            className="icon-btn active"
+            onClick={() => setShowHubView(true)}
+            title="Mở Bảng Tùy Chỉnh (GUIDE / SETTINGS / LOAD / EXPORT) & Tải Edge Extension"
+          >
+            <PackageCheck size={15} />
+            <span>Edge Extension &amp; Tùy chỉnh</span>
+          </button>
 
           <button
             id="header-new-board-btn"

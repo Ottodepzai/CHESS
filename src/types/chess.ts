@@ -88,6 +88,8 @@ export interface StudioConfig {
   soundEnabled: boolean;
   boardTheme: BoardTheme;
   bookStyle: OpeningBookId;
+  defaultPlatform: 'chess.com' | 'lichess';
+  defaultUsername: string;
 }
 
 export const DEFAULT_STUDIO_CONFIG: StudioConfig = {
@@ -104,6 +106,8 @@ export const DEFAULT_STUDIO_CONFIG: StudioConfig = {
   soundEnabled: true,
   boardTheme: 'classic',
   bookStyle: 'grandmaster',
+  defaultPlatform: 'chess.com',
+  defaultUsername: 'Ottodepzaiiiiiiiiiii',
 };
 
 export interface ArchiveGameItem {
